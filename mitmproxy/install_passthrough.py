@@ -82,3 +82,72 @@ replace(
         else:
             self.log("client connect")''',
 )
+replace(
+    "proxy/server_hooks.py",
+    "@dataclass\nclass ServerConnectionHookData:",
+    """@dataclass
+class HaTlsClientDataHook(commands.StartHook):
+    client: connection.Client
+
+
+@dataclass
+class HaTlsClientPeerClosedHook(commands.StartHook):
+    client: connection.Client
+
+
+@dataclass
+class ServerConnectionHookData:""",
+)
+replace(
+    "proxy/layers/tls.py",
+    "from mitmproxy.proxy import layer\n",
+    "from mitmproxy.proxy import layer\nfrom mitmproxy.proxy import server_hooks\n",
+)
+replace(
+    "proxy/layers/tls.py",
+    """        if plaintext:
+            yield from self.event_to_child(
+                events.DataReceived(self.conn, bytes(plaintext))
+            )
+        if close:
+            self.conn.state &= ~connection.ConnectionState.CAN_READ""",
+    """        tcp_client = self.conn is self.context.client and self.conn.transport_protocol == "tcp"
+        if plaintext:
+            if tcp_client and not getattr(self, "ha_client_data_seen", False):
+                self.ha_client_data_seen = True
+                yield server_hooks.HaTlsClientDataHook(self.conn)
+            yield from self.event_to_child(
+                events.DataReceived(self.conn, bytes(plaintext))
+            )
+        if close:
+            if tcp_client:
+                yield server_hooks.HaTlsClientPeerClosedHook(self.conn)
+            self.conn.state &= ~connection.ConnectionState.CAN_READ""",
+)
+replace(
+    "proxy/server.py",
+    """                data = await reader.read(65535)
+                if not data:
+                    raise OSError("Connection closed by peer.")
+            except OSError:
+                break
+            except asyncio.CancelledError as e:
+                cancelled = e
+                break
+
+            await self.server_event(events.DataReceived(connection, data))""",
+    """                data = await reader.read(65535)
+            except ConnectionResetError:
+                data = b""
+            except OSError:
+                break
+            except asyncio.CancelledError as e:
+                cancelled = e
+                break
+
+            if not data:
+                if connection is self.client and connection.transport_protocol == "tcp":
+                    await self.handle_hook(server_hooks.HaTlsClientPeerClosedHook(self.client))
+                break
+            await self.server_event(events.DataReceived(connection, data))""",
+)

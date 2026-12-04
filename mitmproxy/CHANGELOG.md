@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.3.1.7
+
+- Learn TCP passthrough when a client closes within two seconds of a TLS handshake without sending any decrypted application bytes.
+- Count early closes in the app log and keep inspecting hosts that already carried decrypted client data during this run.
+
 ## 12.3.1.6
 
 - Repair the QUIC handoff after a learned TLS failure so a retry reaches the origin and appears as a metadata-only UDP flow.
