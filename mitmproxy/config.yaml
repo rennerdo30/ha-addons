@@ -1,0 +1,30 @@
+name: mitmproxy
+description: Regular HTTP proxy and WireGuard capture with the mitmweb interface.
+version: "12.3.1"
+slug: mitmproxy
+url: https://github.com/rennerdo30/ha-addons/tree/main/mitmproxy
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+ports:
+  8080/tcp: 8080
+  51820/udp: 51820
+  8081/tcp: 8081
+ports_description:
+  8080/tcp: Regular HTTP proxy
+  51820/udp: WireGuard server
+  8081/tcp: mitmweb interface
+webui: "http://[HOST]:[PORT:8081]"
+options:
+  web_password: ""
+  anticache: false
+  ignore_hosts: []
+  log_level: info
+schema:
+  web_password: password
+  anticache: bool
+  ignore_hosts:
+    - str
+  log_level: list(debug|info|warning|error)
