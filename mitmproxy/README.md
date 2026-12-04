@@ -28,6 +28,8 @@ Restart the app after changing options. Review Dependabot image updates, then up
 
 In `auto` mode, a failed client or upstream TLS handshake teaches the app to pass subsequent connections to that hostname through unchanged. When the client supplies no TLS server name, the app uses the destination address. The connection that encountered the failure may need to be retried. Upstream certificate verification stays enabled for intercepted connections. During passthrough, the client receives the original server certificate and applies its own trust policy. Learned destinations apply to every client using this app. Other destinations remain eligible for interception. `ignore_hosts` rules still pass matching destinations through immediately.
 
+This also applies to QUIC over WireGuard. After learning a failed QUIC handshake, the app forwards the next connection as UDP and displays its SNI and transfer metadata in mitmweb. Unlearned QUIC connections remain eligible for HTTP/3 inspection.
+
 The app log reports client TLS, upstream TLS, and upstream connection failures with the client, destination, reason, and count for that failure type since startup. WireGuard connection entries also show TCP or UDP and the destination, even if the connection closes before a flow appears in mitmweb. These diagnostics are also available with learning turned off. An upstream connection failure alone leaves the learned list unchanged.
 
 The learned list is stored in the app's private data at `/data/mitmproxy/tls_passthrough.json` and survives updates and restarts. Learning follows [mitmproxy's conservative passthrough example](https://github.com/mitmproxy/mitmproxy/blob/v12.3.1/examples/contrib/tls_passthrough.py).

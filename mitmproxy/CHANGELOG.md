@@ -1,5 +1,9 @@
 # Changelog
 
+## 12.3.1.6
+
+- Repair the QUIC handoff after a learned TLS failure so a retry reaches the origin and appears as a metadata-only UDP flow.
+
 ## 12.3.1.5
 
 - Include the transport and destination in WireGuard connection logs, including connections that close before mitmweb records a flow.

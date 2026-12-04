@@ -60,9 +60,17 @@ replace(
     """            if getattr(self.context, "ha_record_passthrough", False):
                 from mitmproxy.ha_passthrough import raw_layer
 
-                replacement_layer = raw_layer(self.context)
-            else:
-                replacement_layer = UDPLayer(self.context, ignore=True)""",
+                # Keep the tunnel layers in place until the ClientHello hook returns.
+                # Their event queue delivers the pending Start and datagrams to the
+                # relay and preserves the replies to its blocking UDP hooks.
+                self.child_layer = raw_layer(self.context)
+                for datagram in self.handshake_datagram_buf:
+                    yield from self.event_to_child(
+                        events.DataReceived(self.context.client, datagram)
+                    )
+                self.handshake_datagram_buf.clear()
+                return True, None
+            replacement_layer = UDPLayer(self.context, ignore=True)""",
 )
 replace(
     "proxy/server.py",
