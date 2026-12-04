@@ -5,6 +5,7 @@ RUN apk add --no-cache python3 py3-bcrypt py3-yaml
 ENV PYTHONUNBUFFERED=1
 COPY run.py /usr/local/bin/ha-bifrost
 EXPOSE 7082/tcp
-HEALTHCHECK CMD wget -q -O /dev/null http://127.0.0.1:7082/ || exit 1
+HEALTHCHECK --interval=5s --timeout=3s --start-period=2s \
+  CMD wget -q -O /dev/null http://127.0.0.1:7082/ || exit 1
 ENTRYPOINT ["python3", "/usr/local/bin/ha-bifrost"]
 CMD []

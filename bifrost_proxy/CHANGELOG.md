@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.2
+
+- Check dashboard readiness at five-second intervals so Home Assistant can complete app startup within its request timeout.
+
 ## 0.1.0-beta.1
 
 - Publish the first beta for amd64 and aarch64, pinned to Bifrost server commit `a88fb5f`.

@@ -1,6 +1,6 @@
 name: Bifrost Proxy
 description: Authenticated HTTP and SOCKS5 proxy with domain-based routing.
-version: "0.1.0-beta.1"
+version: "0.1.0-beta.2"
 slug: bifrost_proxy
 url: https://github.com/rennerdo30/ha-addons/tree/main/bifrost_proxy
 arch:
