@@ -10,11 +10,25 @@ from tempfile import TemporaryDirectory
 
 from argon2 import PasswordHasher
 from mitmproxy.tools.main import mitmweb
+from mitmproxy.tools.web import app as web_app
 
 
 OPTIONS_FILE = Path("/data/options.json")
 STATE_DIR = Path("/data/mitmproxy")
 LOG_LEVELS = {"debug": "debug", "info": "info", "warning": "warn", "error": "error"}
+SUPERVISOR_INGRESS_IP = "172.30.32.2"
+
+
+class IngressIndexHandler(web_app.IndexHandler):
+    def set_default_headers(self):
+        super().set_default_headers()
+        # Allow Home Assistant to frame the login and UI on the same origin.
+        # A direct connection must keep upstream's DENY, even with a forged header.
+        if (
+            self.request.remote_ip == SUPERVISOR_INGRESS_IP
+            and self.request.headers.get("X-Ingress-Path", "").startswith("/api/hassio_ingress/")
+        ):
+            self.set_header("X-Frame-Options", "SAMEORIGIN")
 
 
 def read_options():
@@ -91,6 +105,11 @@ def main():
         return 1
 
     logging.getLogger("mitmproxy.proxy.mode_servers").addFilter(hide_wireguard_configuration)
+    # The pinned mitmweb version builds its router from this module-level list.
+    web_app.handlers = [
+        (route[0], IngressIndexHandler, *route[2:]) if route[1] is web_app.IndexHandler else route
+        for route in web_app.handlers
+    ]
     args = [
         "--mode", "regular@8080",
         "--mode", f"wireguard:{STATE_DIR / 'wireguard.conf'}@51820",

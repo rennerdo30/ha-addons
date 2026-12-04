@@ -1,6 +1,6 @@
 name: mitmproxy
 description: Regular HTTP proxy and WireGuard capture with the mitmweb interface.
-version: "12.3.1"
+version: "12.3.1.1"
 slug: mitmproxy
 url: https://github.com/rennerdo30/ha-addons/tree/main/mitmproxy
 arch:
@@ -8,6 +8,11 @@ arch:
   - aarch64
 startup: application
 boot: auto
+ingress: true
+ingress_port: 8081
+panel_title: mitmproxy
+panel_icon: mdi:lan
+panel_admin: true
 ports:
   8080/tcp: 8080
   51820/udp: 51820

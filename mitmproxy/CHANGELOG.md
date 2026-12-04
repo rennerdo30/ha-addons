@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.3.1.1
+
+- Add the optional Home Assistant sidebar shortcut through Ingress.
+- Allow Home Assistant to embed mitmweb on the same origin while retaining mitmweb authentication.
+
 ## 12.3.1
 
 - Initial Home Assistant app using mitmproxy 12.3.1.

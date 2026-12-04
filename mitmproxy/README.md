@@ -5,7 +5,7 @@ Run one mitmweb process with a regular HTTP proxy on TCP 8080, a WireGuard serve
 ## Set up
 
 1. Install the app. In **Configuration**, set a strong, unique `web_password` and save.
-2. Start the app and select **Open web UI**. The web password protects mitmweb. Use the web UI on a trusted network.
+2. Start the app and select **Open web UI**. Turn on **Show in sidebar** on the app page if you want a **mitmproxy** shortcut in Home Assistant. The shortcut is available to Home Assistant administrators. mitmweb still asks for the configured web password.
 3. To test the regular proxy, point a test client's HTTP proxy at the Home Assistant host on TCP 8080.
 4. To test WireGuard, get the client profile from mitmweb's WireGuard section. If the endpoint shows a container address, use the Home Assistant host address and the published UDP port. Treat the profile as a credential.
 
