@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.3.1.2
+
+- Learn TLS passthrough destinations after client handshake failures.
+- Persist learned hosts across restarts and add a reset option. Manual ignore rules remain available.
+
 ## 12.3.1.1
 
 - Add the optional Home Assistant sidebar shortcut through Ingress.

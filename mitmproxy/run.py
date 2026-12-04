@@ -58,10 +58,17 @@ def read_options():
         except (ValueError, re.error):
             raise ValueError(f"ignore_hosts entry {index} must be a valid, nonempty regex.") from None
 
+    passthrough = options.get("tls_passthrough", "auto")
+    if passthrough not in ("auto", "off"):
+        raise ValueError("tls_passthrough must be auto or off.")
+    reset = options.get("tls_passthrough_reset", 0)
+    if type(reset) is not int or reset < 0:
+        raise ValueError("tls_passthrough_reset must be a nonnegative integer.")
+
     level = options.get("log_level", "info")
     if not isinstance(level, str) or level not in LOG_LEVELS:
         raise ValueError("log_level must be debug, info, warning, or error.")
-    return password, anticache, ignore_hosts, LOG_LEVELS[level]
+    return password, anticache, ignore_hosts, LOG_LEVELS[level], passthrough, reset
 
 
 def prepare_state_directory():
@@ -94,7 +101,7 @@ def hide_wireguard_configuration(record):
 def main():
     os.umask(0o077)
     try:
-        password, anticache, ignore_hosts, level = read_options()
+        password, anticache, ignore_hosts, level, passthrough, reset = read_options()
         prepare_state_directory()
         write_web_auth(password)
     except ValueError as error:
@@ -121,6 +128,11 @@ def main():
         "--anticache" if anticache else "--no-anticache",
     ]
     args.extend(f"--ignore-hosts={pattern}" for pattern in ignore_hosts)
+    if passthrough == "auto":
+        args.extend([
+            "--scripts", "/usr/local/share/ha-mitmproxy/tls_passthrough.py",
+            "--set", f"tls_passthrough_reset={reset}",
+        ])
     return mitmweb(args)
 
 

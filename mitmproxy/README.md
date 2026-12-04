@@ -18,6 +18,14 @@ The regular proxy port has no authentication. Keep it on a trusted network with 
 | `web_password` | Required | Password for mitmweb. The app supplies an Argon2 hash to mitmproxy. |
 | `anticache` | `false` | When enabled, removes conditional request headers to ask origins for a full response. |
 | `ignore_hosts` | `[]` | Regular expressions for hosts or addresses to pass through without inspection. |
+| `tls_passthrough` | `auto` | Learn a TLS destination after a client handshake fails. Use `off` to disable learning and ignore the saved list. |
+| `tls_passthrough_reset` | `0` | Increase this number and restart in `auto` mode to clear the learned list. |
 | `log_level` | `info` | Use `debug`, `info`, `warning`, or `error` for the app log. |
 
 Restart the app after changing options. Review Dependabot image updates, then update the app version and changelog along with the Docker pin so Home Assistant offers the release.
+
+### Automatic TLS passthrough
+
+In `auto` mode, a failed client TLS handshake teaches the add-on to pass subsequent connections to that hostname through unchanged. When the client supplies no TLS server name, the add-on uses the destination address. The first handshake can fail, so the client may need to reconnect. Learned destinations apply to every client using this add-on. Other destinations remain eligible for interception. `ignore_hosts` rules still pass matching destinations through immediately.
+
+The learned list is stored in the app's private data at `/data/mitmproxy/tls_passthrough.json` and survives updates and restarts. Learning follows [mitmproxy's conservative passthrough example](https://github.com/mitmproxy/mitmproxy/blob/v12.3.1/examples/contrib/tls_passthrough.py).
