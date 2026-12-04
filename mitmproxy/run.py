@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from argon2 import PasswordHasher
+from mitmproxy.ha_passthrough import with_passthrough_metadata
 from mitmproxy.tools.main import mitmweb
 from mitmproxy.tools.web import app as web_app
 
@@ -112,6 +113,7 @@ def main():
         return 1
 
     logging.getLogger("mitmproxy.proxy.mode_servers").addFilter(hide_wireguard_configuration)
+    web_app.flow_to_json = with_passthrough_metadata(web_app.flow_to_json)
     # The pinned mitmweb version builds its router from this module-level list.
     web_app.handlers = [
         (route[0], IngressIndexHandler, *route[2:]) if route[1] is web_app.IndexHandler else route

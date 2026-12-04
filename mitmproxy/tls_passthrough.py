@@ -71,6 +71,7 @@ class TlsPassthrough:
     def tls_clienthello(self, data: tls.ClientHelloData):
         host = destination(data.client_hello.sni, data.context.server)
         if host in self.hosts:
+            data.context.ha_record_passthrough = True
             data.ignore_connection = True
 
     def tls_failed_client(self, data: tls.TlsData | QuicTlsData):
@@ -78,7 +79,21 @@ class TlsPassthrough:
         if host and host not in self.hosts:
             self.hosts.add(host)
             self.save()
-            logger.info("Learned TLS passthrough for %s after a client handshake failure.", host)
+            client = data.context.client.peername
+            logger.info(
+                "Learned TLS passthrough for %s after a client handshake failure (client %s, SNI %s).",
+                host, client, normalize_host(data.conn.sni) or "none",
+            )
+
+    def tls_failed_server(self, data: tls.TlsData | QuicTlsData):
+        error = data.conn.error or ""
+        if not error.startswith("Certificate verify failed"):
+            return
+        logger.warning(
+            "Upstream certificate verification failed for client %s, SNI %s, server %s: %s",
+            data.context.client.peername, normalize_host(data.conn.sni) or "none",
+            data.context.server.address, error,
+        )
 
 
 addons = [TlsPassthrough()]

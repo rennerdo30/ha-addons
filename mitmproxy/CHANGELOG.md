@@ -1,5 +1,11 @@
 # Changelog
 
+## 12.3.1.3
+
+- Display learned and manually ignored TCP and UDP connections with metadata in mitmweb.
+- Count bytes in each direction and per-host hits. Keep the latest 500 completed passthrough flows without storing encrypted payloads.
+- Log the client and SNI for TLS learning and identify the destination in upstream TLS failure logs.
+
 ## 12.3.1.2
 
 - Learn TLS passthrough destinations after client handshake failures.
