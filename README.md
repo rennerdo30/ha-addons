@@ -1,5 +1,8 @@
 # Renner Home Assistant Apps
 
-Add this repository under **Settings → Apps → App store → Repositories**, then install [mitmproxy](mitmproxy/README.md).
+Add this repository under **Settings → Apps → App store → Repositories**, then choose an app:
+
+- [mitmproxy](mitmproxy/README.md) for inspecting traffic from selected clients.
+- [Bifrost Proxy (Beta)](bifrost_proxy/README.md) for authenticated HTTP and SOCKS5 proxying with domain-based routing.
 
 `https://github.com/rennerdo30/ha-addons`

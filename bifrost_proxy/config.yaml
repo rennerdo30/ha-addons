@@ -1,0 +1,40 @@
+name: Bifrost Proxy
+description: Authenticated HTTP and SOCKS5 proxy with domain-based routing.
+version: "0.1.0-beta.1"
+slug: bifrost_proxy
+url: https://github.com/rennerdo30/ha-addons/tree/main/bifrost_proxy
+arch:
+  - amd64
+  - aarch64
+stage: experimental
+startup: application
+boot: manual
+ingress: true
+ingress_port: 7082
+panel_title: Bifrost Proxy
+panel_icon: mdi:lan
+panel_admin: true
+map:
+  - type: addon_config
+    read_only: true
+ports:
+  7080/tcp: null
+  7180/tcp: null
+  7090/tcp: null
+ports_description:
+  7080/tcp: Authenticated HTTP and HTTPS CONNECT proxy
+  7180/tcp: Authenticated SOCKS5 proxy
+  7090/tcp: Prometheus metrics on a trusted network
+options:
+  api_token: ""
+  proxy_username: bifrost
+  proxy_password: ""
+  allowed_origins: []
+  metrics_enabled: false
+schema:
+  api_token: password
+  proxy_username: str
+  proxy_password: password
+  allowed_origins:
+    - str
+  metrics_enabled: bool
