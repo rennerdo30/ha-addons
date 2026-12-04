@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.3.1.5
+
+- Include the transport and destination in WireGuard connection logs, including connections that close before mitmweb records a flow.
+- Log parsed QUIC ClientHellos and completed WireGuard client handshakes with their destination and SNI.
+
 ## 12.3.1.4
 
 - Learn passthrough destinations after upstream TLS handshake failures. Later connections pass through with the origin's certificate, and upstream verification remains enabled for interception.

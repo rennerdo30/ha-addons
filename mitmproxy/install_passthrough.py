@@ -1,4 +1,4 @@
-"""Install the metadata relay at the passthrough points in mitmproxy 12.3.1."""
+"""Install the metadata relay and WireGuard connection logging in mitmproxy 12.3.1."""
 
 import shutil
 from importlib.metadata import distribution
@@ -63,4 +63,14 @@ replace(
                 replacement_layer = raw_layer(self.context)
             else:
                 replacement_layer = UDPLayer(self.context, ignore=True)""",
+)
+replace(
+    "proxy/server.py",
+    '        self.log("client connect")',
+    '''        if isinstance(self.client.proxy_mode, mode_specs.WireGuardMode):
+            protocol = self.client.transport_protocol.upper()
+            address = human.format_address(self.layer.context.server.address)
+            self.log(f"client connect ({protocol} to {address})")
+        else:
+            self.log("client connect")''',
 )

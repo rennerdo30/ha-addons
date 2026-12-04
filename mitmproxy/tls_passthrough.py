@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from mitmproxy import ctx, tls
 from mitmproxy.net.check import is_valid_host
-from mitmproxy.proxy.layers.quic import QuicTlsData
+from mitmproxy.proxy.layers.quic import ClientQuicLayer, QuicTlsData
 from mitmproxy.proxy.server_hooks import ServerConnectionHookData
 
 
@@ -86,10 +86,26 @@ class TlsPassthrough:
         return True
 
     def tls_clienthello(self, data: tls.ClientHelloData):
-        host = destination(data.client_hello.sni, data.context.server)
+        client, server = data.context.client, data.context.server
+        sni = data.client_hello.sni
+        host = destination(sni, server)
+        if client.transport_protocol == "udp" and isinstance(data.context.layers[-1], ClientQuicLayer):
+            logger.info(
+                "QUIC ClientHello from %s to %s (SNI %s).",
+                client.peername, server.address, normalize_host(sni) or "none",
+            )
         if self.auto and host in self.hosts:
             data.context.ha_record_passthrough = True
             data.ignore_connection = True
+
+    def tls_established_client(self, data: tls.TlsData | QuicTlsData):
+        client, server = data.context.client, data.context.server
+        if client.proxy_mode.type_name == "wireguard":
+            logger.info(
+                "Client handshake completed from %s to %s (%s, SNI %s).",
+                client.peername, server.address, client.tls_version or "TLS",
+                normalize_host(client.sni) or "none",
+            )
 
     def log_failure(self, kind, sni, client, server, error):
         host = destination(sni, server)
