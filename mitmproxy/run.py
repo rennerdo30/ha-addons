@@ -127,14 +127,12 @@ def main():
         "--set", f"confdir={STATE_DIR}",
         "--set", "web_open_browser=false",
         "--set", f"termlog_verbosity={level}",
+        "--scripts", "/usr/local/share/ha-mitmproxy/tls_passthrough.py",
+        "--set", f"ha_tls_passthrough_auto={'true' if passthrough == 'auto' else 'false'}",
+        "--set", f"tls_passthrough_reset={reset}",
         "--anticache" if anticache else "--no-anticache",
     ]
     args.extend(f"--ignore-hosts={pattern}" for pattern in ignore_hosts)
-    if passthrough == "auto":
-        args.extend([
-            "--scripts", "/usr/local/share/ha-mitmproxy/tls_passthrough.py",
-            "--set", f"tls_passthrough_reset={reset}",
-        ])
     return mitmweb(args)
 
 

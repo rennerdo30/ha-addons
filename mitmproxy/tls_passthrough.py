@@ -2,12 +2,14 @@
 
 import json
 import logging
+from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from mitmproxy import ctx, tls
 from mitmproxy.net.check import is_valid_host
 from mitmproxy.proxy.layers.quic import QuicTlsData
+from mitmproxy.proxy.server_hooks import ServerConnectionHookData
 
 
 logger = logging.getLogger(__name__)
@@ -21,19 +23,34 @@ def normalize_host(host):
 
 def destination(sni, server):
     address = server.address or server.peername
-    return normalize_host(sni or (address[0] if address else None))
+    return normalize_host(sni) or normalize_host(address[0] if address else None)
+
+
+def failure_reason(error):
+    if not error:
+        return "unknown error"
+    if "Cannot parse ClientHello" in error:
+        return "Cannot parse ClientHello"
+    return " ".join(error.split())[:300]
 
 
 class TlsPassthrough:
     def __init__(self):
         self.hosts = set()
+        self.failures = Counter()
 
     def load(self, loader):
+        loader.add_option(
+            "ha_tls_passthrough_auto", bool, True, "Learn destinations after TLS handshake failures."
+        )
         loader.add_option(
             "tls_passthrough_reset", int, 0, "Change this value to clear learned passthrough hosts."
         )
 
     def running(self):
+        self.auto = ctx.options.ha_tls_passthrough_auto
+        if not self.auto:
+            return
         self.path = Path(ctx.options.confdir) / "tls_passthrough.json"
         self.reset = ctx.options.tls_passthrough_reset
         try:
@@ -70,30 +87,43 @@ class TlsPassthrough:
 
     def tls_clienthello(self, data: tls.ClientHelloData):
         host = destination(data.client_hello.sni, data.context.server)
-        if host in self.hosts:
+        if self.auto and host in self.hosts:
             data.context.ha_record_passthrough = True
             data.ignore_connection = True
 
-    def tls_failed_client(self, data: tls.TlsData | QuicTlsData):
-        host = destination(data.conn.sni, data.context.server)
-        if host and host not in self.hosts:
+    def log_failure(self, kind, sni, client, server, error):
+        host = destination(sni, server)
+        self.failures[kind] += 1
+        logger.warning(
+            "Connection failure #%d (%s) for client %s, destination %s, SNI %s, server %s: %s",
+            self.failures[kind], kind, client.peername, host or "unknown",
+            normalize_host(sni) or "none", server.address, failure_reason(error),
+        )
+        return host
+
+    def learn(self, host, kind, client, sni):
+        if self.auto and host and host not in self.hosts:
             self.hosts.add(host)
             self.save()
-            client = data.context.client.peername
             logger.info(
-                "Learned TLS passthrough for %s after a client handshake failure (client %s, SNI %s).",
-                host, client, normalize_host(data.conn.sni) or "none",
+                "Learned TLS passthrough for %s because the %s handshake failed (client %s, SNI %s).",
+                host, kind, client.peername, normalize_host(sni) or "none",
             )
 
+    def tls_failed_client(self, data: tls.TlsData | QuicTlsData):
+        client, server = data.context.client, data.context.server
+        host = self.log_failure("client TLS", client.sni, client, server, data.conn.error)
+        self.learn(host, "client TLS", client, client.sni)
+
     def tls_failed_server(self, data: tls.TlsData | QuicTlsData):
-        error = data.conn.error or ""
-        if not error.startswith("Certificate verify failed"):
-            return
-        logger.warning(
-            "Upstream certificate verification failed for client %s, SNI %s, server %s: %s",
-            data.context.client.peername, normalize_host(data.conn.sni) or "none",
-            data.context.server.address, error,
-        )
+        client, server = data.context.client, data.context.server
+        # The core may fill server.sni from the address. Use the client's actual SNI
+        # so learning and the next ClientHello use the same destination key.
+        host = self.log_failure("upstream TLS", client.sni, client, server, data.conn.error)
+        self.learn(host, "upstream TLS", client, client.sni)
+
+    def server_connect_error(self, data: ServerConnectionHookData):
+        self.log_failure("upstream connect", data.client.sni, data.client, data.server, data.server.error)
 
 
 addons = [TlsPassthrough()]

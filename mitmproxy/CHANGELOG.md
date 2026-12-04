@@ -1,5 +1,10 @@
 # Changelog
 
+## 12.3.1.4
+
+- Learn passthrough destinations after upstream TLS handshake failures. Later connections pass through with the origin's certificate, and upstream verification remains enabled for interception.
+- Log and count client TLS, upstream TLS, and upstream connection failures with the client, destination, and failure reason.
+
 ## 12.3.1.3
 
 - Display learned and manually ignored TCP and UDP connections with metadata in mitmweb.
