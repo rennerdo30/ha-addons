@@ -1,0 +1,27 @@
+name: Cloudflare Mesh
+description: Private access to Home Assistant through a Cloudflare Mesh node.
+version: "0.1.1"
+slug: cloudflare_mesh
+url: https://github.com/rennerdo30/ha-addons/tree/main/cloudflare_mesh
+arch:
+  - amd64
+  - aarch64
+stage: experimental
+startup: application
+boot: manual
+init: true
+timeout: 20
+host_network: false
+devices:
+  - /dev/net/tun
+privileged:
+  - NET_ADMIN
+  - NET_RAW
+options:
+  connector_token: ""
+  relay_enabled: false
+  relay_mesh_ipv4: ""
+schema:
+  connector_token: password
+  relay_enabled: bool
+  relay_mesh_ipv4: str

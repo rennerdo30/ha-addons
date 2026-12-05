@@ -1,0 +1,10 @@
+configuration:
+  connector_token:
+    name: Connector token
+    description: Token for the dedicated Home Assistant Mesh node.
+  relay_enabled:
+    name: Enable Home Assistant relay
+    description: Enable after limiting access to the assigned Mesh IP and TCP port 8123 in Cloudflare Gateway.
+  relay_mesh_ipv4:
+    name: Authorized Mesh IPv4 address
+    description: The relay binds only when the assigned Mesh IPv4 matches this address.
