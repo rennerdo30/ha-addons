@@ -1,4 +1,4 @@
-FROM mitmproxy/mitmproxy:12.3.1
+FROM mitmproxy/mitmproxy:12.3.2
 
 ENV PYTHONUNBUFFERED=1
 COPY run.py /usr/local/bin/ha-mitmproxy
